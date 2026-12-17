@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>窗边小屋</title>
+<style>body{margin:0;background:radial-gradient(ellipse at 50% 40%,#264939,#0b221e);min-height:100dvh;color:#fff3d1;display:grid;place-items:center;text-align:center;font:16px/1.9 Georgia,serif}main{padding:22px}i{font-size:42px;color:#f5ce78}h1{font:30px serif;letter-spacing:6px}</style>
+<main><i>✦</i><h1>窗边小屋</h1><p>正在拆开来信…</p></main>
+<script>
+(async()=>{
+const key=location.hash.slice(1).split('.')[0],msg=document.querySelector('p')
+if(!/^[\w-]{43}$/.test(key)){msg.textContent='请用明信片上的二维码，或打开收到的完整链接。';return}
+try{
+ const aes=await crypto.subtle.importKey('raw',Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
+ const r=await fetch('./letter.bin')
+ if(!r.ok)throw Error()
+ const x=new Uint8Array(await r.arrayBuffer()),b=await crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(0,12)},aes,x.slice(12))
+ const html=new TextDecoder().decode(b)
+ const link=URL.createObjectURL(new Blob([b],{type:'text/html;charset=utf-8'}))
+ document.open()
+ window.roomKey=key
+ window.saveLink=link
+ document.write(html)
+ document.close()
+}catch{msg.textContent='没能拆开来信。请在系统浏览器里打开完整链接，检查网络后重试。'}
+})()
+</script></html>
